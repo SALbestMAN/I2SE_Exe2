@@ -224,3 +224,21 @@ sequenceDiagram
   L->>DB: share it with the students
 ```
 
+## Sequence diagram: a student answers a poll (UC-08)
+
+```mermaid
+sequenceDiagram
+  actor St as Student
+  participant C as Course page (phone)
+  participant D as Database
+  participant P as Projector
+  St->>C: taps an answer
+  C->>D: vote(poll, choice)
+  Note over D: on the list? poll still open? does the answer exist?
+  D-->>C: saved (a changed vote replaces the old one)
+  C-->>St: shows the results
+  P->>D: poll_state(course)
+  D-->>P: updated counts on the projector
+```
+
+If the poll is closed, the student isn't on the list (TC-19), or the answer doesn't exist (TC-20), the database refuses the vote and the phone shows why.
