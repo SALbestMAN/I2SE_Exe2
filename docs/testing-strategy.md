@@ -160,3 +160,12 @@ The browser tests use invented names and `@x.com` emails. We never use the real 
 - **Expected:** no page is wider than the screen.
 - **Result:** pass.
 
+## Do the tests catch bugs?
+
+We broke the code on purpose twice:
+
+- the database accepted any scan speed;
+- a first check counted as partial while the second check was still open.
+
+TC-08 caught the first and TC-53 caught the second, and no other test failed.
+
