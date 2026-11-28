@@ -169,3 +169,9 @@ We broke the code on purpose twice:
 
 TC-08 caught the first and TC-53 caught the second, and no other test failed.
 
+## What testing taught us
+
+- Starting a new lecture ends the course's previous live lecture. That's on purpose, but one test kept using the old lecture and failed until we noticed.
+- In Hebrew and Arabic, a few phrases drop the number on purpose ("1 minute" is just "דקה"). So the translation test checks that no placeholder is made up, not that every one is kept.
+- Our first traceability table showed four requirements with no test (REQ-02, REQ-04, REQ-09, REQ-15). We added TC-24 to TC-33 to cover them.
+
