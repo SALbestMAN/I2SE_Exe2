@@ -59,3 +59,11 @@ The browser tests use invented names and `@x.com` emails. We never use the real 
 - every Must requirement has at least one passing test (see the traceability table in the [SRS](SRS.md#traceability));
 - the checks by hand are done.
 
+## Risks
+
+| Risk | What we do |
+| --- | --- |
+| A test passes even when the code is wrong | We broke the code on purpose and made sure a test failed (below) |
+| Real-time tests are slow | Each check-in test waits only about 1.4 s. The whole database suite takes about 25 s |
+| Camera, Gemini and Google sign-in can't be automated | We check them by hand before each demo |
+
