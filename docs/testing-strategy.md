@@ -134,3 +134,29 @@ The browser tests use invented names and `@x.com` emails. We never use the real 
 | TC-61 | Student pages fit a 390 px phone with no sideways scroll | C-2 | NFR-03 | E2E |
 | TC-62 | A screenshot of the projector decodes to a signed frame | C-4 | REQ-05 | E2E |
 
+## Three tests in detail
+
+**TC-07: a recording of the code is rejected**
+
+- **Checks:** REQ-06, UC-01, component C-10.
+- **Setup:** a live lecture with attendance open. Oliver is on the list.
+- **Steps:** make 7 signed frames, timed now. Wait 1.4 seconds. Oliver starts a scan, then sends the 7 frames.
+- **Expected:** the "code is live" check fails, because the frames were shown before the scan began. Nothing is written to attendance.
+- **Result:** pass.
+
+**TC-29: the lecturer approves a request**
+
+- **Checks:** REQ-09, UC-07, component C-10.
+- **Setup:** Oliver asked to be marked present (TC-27). Emma, a student, tried to approve it and was refused (TC-28).
+- **Steps:** sign in as the lecturer and approve Oliver's request.
+- **Expected:** Oliver has an attendance record for the lecture, marked as set by hand.
+- **Result:** pass.
+
+**TC-61: student pages fit a phone**
+
+- **Checks:** NFR-03, component C-2.
+- **Setup:** the site runs with sample data.
+- **Steps:** open each of the 6 student pages at 390 × 844 px.
+- **Expected:** no page is wider than the screen.
+- **Result:** pass.
+
