@@ -23,3 +23,8 @@ The Lecture App is a working website for live lectures. It runs on GitHub Pages 
 
 All 15 requirements in the [SRS](SRS.md) are built. 13 of them have automated tests. Slides and AI summaries are checked by hand, and so is most of the AI review.
 
+## What we learned
+
+- **Put the rules where they can't be changed.** A student can change anything that runs on their own phone, but not the database. Running every check in the database kept the system safe, and it also made the checks easy to test.
+- **Test that the tests work.** We broke the code on purpose, and the tests caught it. That gave us confidence in the results.
+
