@@ -67,3 +67,32 @@ Each component has an ID. The [requirements](SRS.md) and the [testing strategy](
 | `ai.js` (C-6) | Edge Function (C-12) | `inspect` and `chunk` calls for Zoom and Drive links |
 | Projector | Phone | Only light: the camera reads the code on the screen |
 
+## Where it runs
+
+```mermaid
+flowchart LR
+  subgraph Phone["Student's phone"]
+    SB["Browser"]
+  end
+  subgraph Laptop["Lecturer's laptop + projector"]
+    LB["Browser"]
+  end
+  subgraph GH["GitHub Pages"]
+    STF["HTML, CSS, JS files"]
+  end
+  subgraph SUPA["Supabase"]
+    AU2["Auth"]
+    DB2[("PostgreSQL")]
+    SS2["Storage"]
+    EF2["Edge Function"]
+  end
+  G2["Google: sign-in + Gemini"]
+  SB -- "loads the site" --> STF
+  LB -- "loads the site" --> STF
+  SB -- "HTTPS" --> SUPA
+  LB -- "HTTPS" --> SUPA
+  LB -- "Gemini, own key" --> G2
+  AU2 --> G2
+  EF2 --> G2
+```
+
