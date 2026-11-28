@@ -38,3 +38,14 @@ We test hardest where cheating or a data leak could happen: the check-in rules a
 - Summarizing a real Zoom recording, and reviewing one real homework.
 - Sending a question with the phone offline, then reconnecting.
 
+## Test data
+
+All test data is made up. The database tests use these people, with invented `@uni.ac.il` emails:
+
+- a lecturer;
+- two students on the list;
+- one student waiting to join;
+- one outsider.
+
+The browser tests use invented names and `@x.com` emails. We never use the real student list.
+
