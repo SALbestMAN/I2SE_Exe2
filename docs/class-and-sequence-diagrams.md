@@ -137,3 +137,30 @@ classDiagram
   ATT ..> API : statusOf
 ```
 
+## State diagram: attendance in a lecture
+
+A lecture's attendance moves between these states. The lecturer's buttons cause most of the changes; the second check also opens and closes on its own timer.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Planned
+  Planned --> Closed: start lecture
+  Closed --> Open: Start attendance
+  Open --> Paused: Pause
+  Paused --> Open: Resume
+  Open --> Closed: Stop
+  Paused --> Closed: Stop
+  Closed --> SecondCheck: second check starts
+  SecondCheck --> Closed: its time runs out
+  Closed --> Ended: End lecture
+  Open --> Ended: End lecture
+  Ended --> [*]
+```
+
+| State | What happens to a student's scan |
+| --- | --- |
+| Planned, Closed, Ended | Refused: "Attendance isn't open right now" or "This session has ended" |
+| Paused | Refused: "Attendance is paused by the lecturer" |
+| Open | Checked as the first round |
+| SecondCheck | Checked as the second round. First-round frames are refused (TC-12, TC-13) |
+
