@@ -56,3 +56,14 @@ Each component has an ID. The [requirements](SRS.md) and the [testing strategy](
 | C-11 | Storage | Three private folders: slides, homework files, kept materials | REQ-12, REQ-14 |
 | C-12 | Edge Function `fetch-recording` | Opens Zoom and Drive recordings and copies them to Gemini in pieces | REQ-13 |
 
+## How the parts talk
+
+| From | To | How |
+| --- | --- | --- |
+| Pages (C-1, C-2) | Shared code (C-3 to C-8) | Plain JavaScript calls, like `API.submitScan(...)` or `FRAMES.draw(...)` |
+| Data layer (C-8) | Database (C-10) | The Supabase client over HTTPS: reading and writing tables, and calling database functions (RPC) |
+| Data layer (C-8) | Storage (C-11) | Upload, temporary links, delete |
+| `ai.js` (C-6) | Gemini | HTTPS with the lecturer's own key, straight from their browser |
+| `ai.js` (C-6) | Edge Function (C-12) | `inspect` and `chunk` calls for Zoom and Drive links |
+| Projector | Phone | Only light: the camera reads the code on the screen |
+
