@@ -191,3 +191,36 @@ sequenceDiagram
   D-->>P: the count on the projector goes up
 ```
 
+## Sequence diagram: an AI summary from a Zoom link (UC-10)
+
+If Zoom made a transcript, only the text goes to Gemini, which is much faster. If there's only video, the Edge Function copies it in pieces so no single call runs past the server's time limit. YouTube links skip the Edge Function because Gemini can open them directly.
+
+```mermaid
+sequenceDiagram
+  participant DB as Database
+  participant L as Lecturer browser (ai.js)
+  participant E as Edge Function
+  participant Z as Zoom / Drive
+  participant G as Gemini (lecturer's key)
+  L->>DB: create the summary row
+  L->>E: inspect(link)
+  E->>Z: open the share link
+  Z-->>E: transcript or video
+  alt Zoom made a transcript
+    E-->>L: transcript text
+    L->>G: summarize the text
+  else video only
+    E->>G: start an upload
+    E-->>L: upload address, size
+    loop until the whole file is copied
+      L->>E: chunk(offset)
+      E->>Z: read one piece
+      E->>G: upload the piece
+    end
+    L->>G: summarize the file
+  end
+  G-->>L: the summary
+  L->>DB: save it
+  L->>DB: share it with the students
+```
+
