@@ -175,3 +175,12 @@ TC-08 caught the first and TC-53 caught the second, and no other test failed.
 - In Hebrew and Arabic, a few phrases drop the number on purpose ("1 minute" is just "דקה"). So the translation test checks that no placeholder is made up, not that every one is kept.
 - Our first traceability table showed four requirements with no test (REQ-02, REQ-04, REQ-09, REQ-15). We added TC-24 to TC-33 to cover them.
 
+## How to run the tests
+
+| Group | You need | Run |
+| --- | --- | --- |
+| Database (`tests/db/`) | PostgreSQL 14+ and `psql` | `tests/db/run.sh` |
+| Unit (`tests/unit/`) | Node.js 18+ | `node --test tests/unit/unit.test.js` |
+| End to end (`tests/e2e/`) | Node.js, Playwright, and Python with OpenCV | Start `tests/e2e/serve-test-site.sh`, then in a second terminal run `node --test --test-concurrency=1 tests/e2e/e2e.test.js` |
+
+`tests/db/run.sh` deletes and recreates a database called `cp_test`, so run it only on a local test database. The output of the last run is in `tests/results/`.
