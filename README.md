@@ -14,7 +14,13 @@ A website for live lectures. Students check in by scanning a moving QR code on t
 **Live site:** [salbestman.github.io/I2SE_Exe2](https://salbestman.github.io/I2SE_Exe2/). Open it and sign in with Google as a lecturer or a student.
  
  
-https://github.com/user-attachments/assets/51f12456-cc6f-40f1-ab99-084d2b47395a
+
+
+
+https://github.com/user-attachments/assets/dc997434-8a3a-4f2d-abc5-20864bcd90f3
+
+
+
 
 
 ## The problem
