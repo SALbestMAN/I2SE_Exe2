@@ -67,3 +67,70 @@ The browser tests use invented names and `@x.com` emails. We never use the real 
 | Real-time tests are slow | Each check-in test waits only about 1.4 s. The whole database suite takes about 25 s |
 | Camera, Gemini and Google sign-in can't be automated | We check them by hand before each demo |
 
+## All tests
+
+| ID | What it checks | Component | Requirement | Level |
+| --- | --- | --- | --- | --- |
+| TC-01 | A genuine live scan is accepted | C-10 | REQ-06, UC-01 | Database |
+| TC-02 | The attendance row is written | C-10 | REQ-06 | Database |
+| TC-03 | A second submit in the same round says "already" | C-10 | REQ-06 | Database |
+| TC-04 | Frames with a forged signature are rejected | C-10 | REQ-05, REQ-06, NFR-01 | Database |
+| TC-05 | Frames out of order are rejected | C-10 | REQ-06 | Database |
+| TC-06 | One frame (a photo of the code) is rejected | C-10 | REQ-06 | Database |
+| TC-07 | Frames shown before the scan began (a recording) are rejected | C-10 | REQ-06 | Database |
+| TC-08 | Frames faster than real time (a sped-up video) are rejected | C-10 | REQ-06 | Database |
+| TC-09 | A student not on the list cannot start a scan | C-10 | REQ-06 | Database |
+| TC-10 | A student whose join request is pending cannot start a scan | C-10 | REQ-03, REQ-06 | Database |
+| TC-11 | Paused attendance rejects scans | C-10 | REQ-07, UC-03 | Database |
+| TC-12 | First-round frames fail during the second check | C-10 | REQ-07 | Database |
+| TC-13 | Second-round frames pass during the second check | C-10 | REQ-07 | Database |
+| TC-14 | Same Wi-Fi and 20 m away passes | C-10 | REQ-06 | Database |
+| TC-15 | Another network fails the Wi-Fi check | C-10 | REQ-06 | Database |
+| TC-16 | 40 km away fails the distance check | C-10 | REQ-06 | Database |
+| TC-17 | A listed student can vote | C-10 | REQ-10, UC-08 | Database |
+| TC-18 | Changing a vote keeps one vote | C-10 | REQ-10 | Database |
+| TC-19 | An outsider cannot vote | C-10 | REQ-10 | Database |
+| TC-20 | An answer that does not exist is refused | C-10 | REQ-10 | Database |
+| TC-21 | A question is posted | C-10 | REQ-11, UC-09 | Database |
+| TC-22 | An anonymous asker's name never leaves the database | C-10 | REQ-11, NFR-02 | Database |
+| TC-23 | A second message within 5 s is refused | C-10 | REQ-11 | Database |
+| TC-24 | A listed student who enters the code is joined | C-10 | REQ-04, UC-05 | Database |
+| TC-25 | A student not on the list becomes a join request | C-10 | REQ-04 | Database |
+| TC-26 | A wrong code is refused | C-10 | REQ-04 | Database |
+| TC-27 | A listed student can ask to be marked present | C-10 | REQ-09, UC-07 | Database |
+| TC-28 | A student cannot approve a request | C-10 | REQ-09 | Database |
+| TC-29 | The lecturer approves, and the student is marked present | C-10 | REQ-09 | Database |
+| TC-30 | An online lecture has no Wi-Fi or location check | C-10 | REQ-02 | Database |
+| TC-31 | An added lecturer counts as a lecturer of the course | C-10 | REQ-15, UC-02 | Database |
+| TC-32 | ...but not as its owner | C-10 | REQ-15 | Database |
+| TC-33 | A stranger cannot plan a lecture in the course | C-10 | REQ-02, NFR-01 | Database |
+| TC-34 | A student cannot read the signing secrets | C-10 | NFR-01 | Database |
+| TC-35 | A student sees only their own roster row | C-10 | NFR-01 | Database |
+| TC-36 | A student sees only their own attendance | C-10 | NFR-01 | Database |
+| TC-37 | A student cannot read the QR frames log | C-10 | NFR-01 | Database |
+| TC-38 | A student starts a scan using another student's email... | C-9, C-10 | REQ-01, NFR-01 | Database |
+| TC-39 | ...and is still recorded as herself | C-9, C-10 | REQ-01, NFR-01 | Database |
+| TC-40 | CSV: quotes, commas and line breaks inside quotes, BOM, Windows line endings | C-5 | REQ-03, UC-04 | Unit |
+| TC-41 | The Moodle export with Hebrew headers is recognised | C-5 | REQ-03 | Unit |
+| TC-42 | English and Arabic headers are recognised | C-5 | REQ-03 | Unit |
+| TC-43 | With no email header, the column of emails is found | C-5 | REQ-03 | Unit |
+| TC-44 | Duplicates and students already listed are skipped; bad rows are reported | C-5 | REQ-03 | Unit |
+| TC-45 | One full-name column is split into first and last name | C-5 | REQ-03 | Unit |
+| TC-46 | No ID numbers are kept after an import | C-5 | NFR-02 | Unit |
+| TC-47 | A Google Form hand-in list: link column, empty answers, pairs, latest answer | C-5 | REQ-14 | Unit |
+| TC-48 | A valid frame is read correctly | C-8 | REQ-05 | Unit |
+| TC-49 | Other QR codes are refused | C-8 | REQ-05 | Unit |
+| TC-50 | The app's limits equal the database's limits | C-8 | REQ-06 | Unit |
+| TC-51 | No record = Absent; one check without a second check = Present | C-8 | REQ-08 | Unit |
+| TC-52 | After the second check: both = Present, one = Partial | C-8 | REQ-08 | Unit |
+| TC-53 | While the second check is open, a first check still counts as Present | C-8 | REQ-07, REQ-08 | Unit |
+| TC-54 | Export: percent with Partial = half, sorted by name, planned lectures skipped | C-5 | REQ-08, UC-06 | Unit |
+| TC-55 | Every phrase has Hebrew and Arabic and no invented placeholder | C-3 | NFR-04 | Unit |
+| TC-56 | All 16 main pages load with no script error | C-1, C-2 | NFR-03 | E2E |
+| TC-57 | The projector code changes at least 4 times a second | C-4 | REQ-05, NFR-05 | E2E |
+| TC-58 | A student votes in the live poll and sees the result | C-2 | REQ-10, UC-08 | E2E |
+| TC-59 | A student sends an anonymous question and the box clears | C-2 | REQ-11, UC-09 | E2E |
+| TC-60 | Hebrew and Arabic turn the page right-to-left and translate it | C-3 | NFR-04 | E2E |
+| TC-61 | Student pages fit a 390 px phone with no sideways scroll | C-2 | NFR-03 | E2E |
+| TC-62 | A screenshot of the projector decodes to a signed frame | C-4 | REQ-05 | E2E |
+
