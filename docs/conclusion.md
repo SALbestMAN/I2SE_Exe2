@@ -8,3 +8,18 @@ The Lecture App is a working website for live lectures. It runs on GitHub Pages 
 - **During the lecture.** Live polls, anonymous questions with upvotes, and slides or a whiteboard that students follow on their phones.
 - **After the lecture.** An attendance sheet with Excel export, AI summaries of the recording, and AI homework reviews against the assignment's own requirements.
 
+## Results
+
+| What we promised in the [SoW](SoW.md) | Result |
+| --- | --- |
+| Check-in in under 5 seconds | Done: about 2 seconds of scanning |
+| Can't be faked from outside the room | Done: photos, recordings, sped-up video and forged frames are all rejected (TC-04 to TC-08) |
+| Attendance sheet with export | Done: CSV and Excel |
+| Polls, questions, slides | Done |
+| AI summaries and homework review | Done, with each lecturer's own Gemini key |
+| Works on a phone | Done: every student page fits a 390 px screen (TC-61) |
+| Free to run | Done: free plans only |
+| Tests | 62 automated tests, all pass. The camera, Google sign-in and the AI are checked by hand |
+
+All 15 requirements in the [SRS](SRS.md) are built. 13 of them have automated tests. Slides and AI summaries are checked by hand, and so is most of the AI review.
+
