@@ -3,7 +3,6 @@
 </p>
 
 # Ex2: Web-based Teaching Tool
-**Team:** Salman Batheesh, Ade Kassem · Ariel University
 
 [![tests](https://github.com/SALbestMAN/I2SE_Exe2/actions/workflows/tests.yml/badge.svg)](https://github.com/SALbestMAN/I2SE_Exe2/actions/workflows/tests.yml)
 
@@ -64,3 +63,7 @@ We are building one website that solves both problems.
 | [Testing strategy](docs/testing-strategy.md) | How we test each component, and the results |
 | [Conclusion](docs/conclusion.md) | What we built and what we learned |
  
+## Authors
+
+**Solution & Implementation:**  
+**Salman Batheesh** & **Ade Kassem**
