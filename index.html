@@ -98,6 +98,12 @@
             <div>Read <span class="serif">every lecture's summary</span></div>
           </li>
         </ol>
+        <a class="films-link" href="#films"
+          ><span class="films-link-play" aria-hidden="true"
+            ><svg width="10" height="12" viewBox="0 0 10 12">
+              <path d="M0 0l10 6-10 6z" fill="currentColor" /></svg></span
+          >New here? <span class="serif">Watch the walkthroughs</span></a
+        >
       </section>
 
       <section class="signin-form" aria-labelledby="form-h">
@@ -184,6 +190,80 @@
       </section>
     </main>
 
+    <section class="films" id="films" aria-labelledby="films-h">
+      <header class="films-head">
+        <div class="mono muted">Three short films</div>
+        <h2 id="films-h">
+          Watch
+          <span class="serif">before you <span class="hl">start.</span></span>
+        </h2>
+      </header>
+      <div class="films-grid">
+        <button type="button" class="film film-main" data-yt="a7moqDtqdkI">
+          <span class="film-poster"
+            ><img src="films/ad.jpg" alt="" /><span class="film-play"
+              ><span class="film-play-dot" aria-hidden="true"
+                ><svg width="10" height="12" viewBox="0 0 10 12">
+                  <path d="M0 0l10 6-10 6z" fill="currentColor" /></svg></span
+              >Play <span class="mono">0:30</span></span
+            ></span
+          >
+          <span class="film-meta"
+            ><span class="mono">01 · The app</span
+            ><b>Every lecture, <span class="serif">in 30 seconds</span></b
+            ><span class="film-sub"
+              >What it does for the room, start to finish.</span
+            ></span
+          >
+        </button>
+        <button type="button" class="film" data-yt="jtjasnnQlEc">
+          <span class="film-poster"
+            ><img src="films/lecturer.jpg" alt="" /><span class="film-play"
+              ><span class="film-play-dot" aria-hidden="true"
+                ><svg width="10" height="12" viewBox="0 0 10 12">
+                  <path d="M0 0l10 6-10 6z" fill="currentColor" /></svg></span
+              >Play <span class="mono">4:28</span></span
+            ></span
+          >
+          <span class="film-meta"
+            ><span class="mono">02 · For lecturers</span
+            ><b>A tour <span class="serif">for lecturers</span></b
+            ><span class="film-sub"
+              >Courses, check-in, live room, summaries.</span
+            ></span
+          >
+        </button>
+        <button type="button" class="film" data-yt="jbLt6Fsqpls">
+          <span class="film-poster"
+            ><img src="films/student.jpg" alt="" /><span class="film-play"
+              ><span class="film-play-dot" aria-hidden="true"
+                ><svg width="10" height="12" viewBox="0 0 10 12">
+                  <path d="M0 0l10 6-10 6z" fill="currentColor" /></svg></span
+              >Play <span class="mono">2:47</span></span
+            ></span
+          >
+          <span class="film-meta"
+            ><span class="mono">03 · For students</span
+            ><b>A tour <span class="serif">for students</span></b
+            ><span class="film-sub">Join, check in, ask, catch up.</span></span
+          >
+        </button>
+      </div>
+    </section>
+    <dialog class="film-player" id="film-player">
+      <button type="button" class="film-close" aria-label="Close">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+          <path
+            d="M2 2l10 10M12 2L2 12"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <div class="film-frame"></div>
+    </dialog>
+
     <script src="js/config.js?v=7.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/api-supabase.js?v=7.0"></script>
@@ -250,6 +330,37 @@
         $(`[data-role=${role}]`).focus();
       });
       setRole("student");
+
+      // =============================================================================
+      // The three films under the sign-in form: a film opens in a player in the middle of
+      // the screen (from YouTube), and stops when the player closes. The link at the top scrolls down to them.
+      // =============================================================================
+      const player = $("#film-player"),
+        frame = player.querySelector(".film-frame");
+      $all(".film").forEach((f) =>
+        f.addEventListener("click", () => {
+          frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${f.dataset.yt}?autoplay=1&rel=0&playsinline=1&hl=${document.documentElement.lang}" title="${f.querySelector("b").textContent}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+          player.showModal();
+        }),
+      );
+      const closePlayer = () => player.close();
+      player
+        .querySelector(".film-close")
+        .addEventListener("click", closePlayer);
+      player.addEventListener("click", (e) => {
+        if (e.target === player) closePlayer();
+      });
+      player.addEventListener("close", () => {
+        frame.innerHTML = "";
+      });
+      $(".films-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        $("#films").scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      });
 
       // =============================================================================
       // Opens the home page of this role: the course shelf for a lecturer, the home page for
