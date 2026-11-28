@@ -73,3 +73,67 @@ classDiagram
   Session "1" *-- "*" BlockedAttempt
 ```
 
+## Class diagram: the browser code (C-1 to C-8)
+
+The browser code isn't written as JavaScript classes. Each file is one object with public methods (the "module pattern"), so we draw each module as a class box. The component ID is next to each name.
+
+```mermaid
+classDiagram
+  class API {
+    <<module C-8>>
+    frameKey()
+    beginScan()
+    submitScan()
+    statusOf()
+    vote()
+    addComment()
+    getRoster()
+    listSessions()
+  }
+  class FRAMES {
+    <<module C-4>>
+    draw(canvas, raw)
+    startCamera(video, onFrame)
+  }
+  class CSV {
+    <<module C-5>>
+    parse()
+    guess()
+    build()
+    hwList()
+  }
+  class ATT {
+    <<module C-5>>
+    build()
+    exportCSV()
+    exportXLSX()
+    exportFrames()
+  }
+  class AI {
+    <<module C-6>>
+    summarizeLink()
+    summarizeMedia()
+    summarizeTranscript()
+    reviewSubmission()
+    similarity()
+    classInsights()
+  }
+  class I18N {
+    <<module C-3>>
+    translates each page
+    right to left for he / ar
+  }
+  class Pages {
+    <<HTML C-1, C-2>>
+    6 student pages
+    10 lecturer pages
+  }
+  Pages ..> API
+  Pages ..> FRAMES : projector, scan
+  Pages ..> CSV : student list, homework
+  Pages ..> ATT : attendance sheet
+  Pages ..> AI : summaries, homework
+  Pages ..> I18N
+  ATT ..> API : statusOf
+```
+
