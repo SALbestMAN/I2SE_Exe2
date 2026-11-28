@@ -2,7 +2,7 @@
   <img src="https://github.com/user-attachments/assets/ddbb6961-2f80-4a1b-a36d-208701f05dec" width="170"/>
 </p>
 
-# Ex2: Vibe Coding & Deep Designing: Web-based Teaching Tool
+# Ex2: Web-based Teaching Tool
 **Team:** Salman Batheesh, Ade Kassem · Ariel University
 
 [![tests](https://github.com/SALbestMAN/I2SE_Exe2/actions/workflows/tests.yml/badge.svg)](https://github.com/SALbestMAN/I2SE_Exe2/actions/workflows/tests.yml)
