@@ -21,3 +21,20 @@ We test hardest where cheating or a data leak could happen: the check-in rules a
 | C-11 Storage | Uploading and opening files, checked by hand | By hand | Works |
 | C-12 Edge Function | A real Zoom recording, checked by hand | By hand | Works |
 
+## Test levels
+
+| Level | Tests | What runs | Tool |
+| --- | --- | --- | --- |
+| Database | 39 | Our real `supabase/schema.sql` on a fresh PostgreSQL, with small stand-ins for Supabase's sign-in and storage. Frames are signed exactly like the projector signs them, and the tests really wait, so freshness and speed are tested for real | PostgreSQL, `psql` |
+| Unit | 16 | Our JavaScript in Node, with a fake Supabase and no network | Node.js test runner |
+| End to end | 7 | A test browser opens the real pages on a laptop size and on a 390 px phone, with sample data instead of Supabase | Playwright, OpenCV |
+| By hand | before each demo | Real phones, a real projector, real Google accounts and a real Gemini key | — |
+
+**Checked by hand before each demo:**
+
+- Signing in with Google as a lecturer and as a student.
+- Checking in with a real phone from the projector.
+- Showing slides, drawing on them, and following them on a phone.
+- Summarizing a real Zoom recording, and reviewing one real homework.
+- Sending a question with the phone offline, then reconnecting.
+
