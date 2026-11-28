@@ -1389,15 +1389,30 @@ body.has-side
   font-size: 19px;
   line-height: 1.1;
 }
-.mini-book.long b {
-  font-size: 13px;
-}
-.mini-book.long i {
-  font-size: 14px;
-}
 .mini-book .cv span {
   overflow-wrap: normal;
   word-break: normal;
+}
+/* The title shrinks to fit the little cover: --mbw is the room for the words, and --mb-b and
+   --mb-i (set by miniBookHTML) are the letters in the longest bold and italic word. */
+.mini-book {
+  --mbw: 68px;
+  --mb-max-b: 17px;
+  --mb-max-i: 19px;
+}
+.mini-book b {
+  font-size: clamp(
+    8px,
+    calc(var(--mbw) / (var(--mb-b, 5) * 0.62)),
+    var(--mb-max-b)
+  );
+}
+.mini-book i {
+  font-size: clamp(
+    8px,
+    calc(var(--mbw) / (var(--mb-i, 6) * 0.47)),
+    var(--mb-max-i)
+  );
 }
 .course-title.long {
   font-size: clamp(44px, 5vw, 76px);
@@ -4320,14 +4335,14 @@ body.has-side {
     flex: 1;
   }
   .mini-book {
-    width: 64px;
-    height: 88px;
+    width: 72px;
+    height: 98px;
+    --mbw: 46px;
+    --mb-max-b: 13px;
+    --mb-max-i: 14px;
   }
-  .mini-book b {
-    font-size: 12px;
-  }
-  .mini-book i {
-    font-size: 13px;
+  .mini-book .cv span {
+    padding: 8px 6px;
   }
   .course-top {
     gap: 16px;
@@ -5005,5 +5020,272 @@ html.lenis body {
     [data-native-cursor]
   ) {
     cursor: auto;
+  }
+}
+
+/* Films on the sign-in page */
+.films-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+}
+.films-link .serif {
+  font-weight: 400;
+  font-size: 19px;
+}
+.films-link-play {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--hl);
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+}
+.films {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 72px clamp(24px, 6vw, 128px) 96px;
+}
+.films-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.films-head h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  margin: 0;
+}
+.films-head .serif {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.films-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 28px 32px;
+}
+.film {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.film-main {
+  grid-row: span 2;
+}
+.film-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 0 rgba(20, 20, 20, 0.04),
+    0 18px 40px -24px rgba(20, 20, 20, 0.35);
+}
+.film-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.film-play {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
+  padding-inline: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.film-play .mono {
+  font-size: 11px;
+  color: var(--faint);
+  font-weight: 400;
+}
+.film-play-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--hl);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+}
+.film-main .film-play {
+  inset-inline-start: 18px;
+  bottom: 18px;
+  font-size: 16px;
+  padding-block: 8px;
+  padding-inline: 8px 18px;
+}
+.film-main .film-play-dot {
+  width: 36px;
+  height: 36px;
+}
+.film-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.film-meta .mono {
+  font-size: 11px;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.film-meta b {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.film-meta b .serif {
+  font-weight: 400;
+  font-size: 25px;
+}
+.film-main .film-meta b {
+  font-size: 30px;
+}
+.film-main .film-meta b .serif {
+  font-size: 34px;
+}
+.film-sub {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .film:hover .film-poster img {
+    transform: scale(1.03);
+  }
+  .film:hover .film-play {
+    transform: scale(1.04);
+  }
+}
+.film:active .film-play {
+  transform: scale(0.96);
+}
+.film:focus-visible .film-poster {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.film-player {
+  border: 0;
+  padding: 0;
+  background: #000;
+  border-radius: 16px;
+  width: min(1100px, 92vw);
+  overflow: visible;
+}
+.film-player::backdrop {
+  background: rgba(20, 20, 20, 0.72);
+  backdrop-filter: blur(6px);
+}
+.film-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+.film-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.film-close {
+  position: absolute;
+  top: -50px;
+  inset-inline-end: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.film-player[open] {
+  animation: film-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes film-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-player[open] {
+    animation-name: film-fade;
+  }
+  @keyframes film-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .film-poster img {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .films {
+    padding: 48px 20px 64px;
+  }
+  .films-grid {
+    grid-template-columns: 1fr;
+  }
+  .film-main {
+    grid-row: auto;
+  }
+  .film-main .film-meta b {
+    font-size: 24px;
+  }
+  .film-main .film-meta b .serif {
+    font-size: 27px;
+  }
+}
+@media (max-width: 760px) {
+  .film-play,
+  .film-main .film-play {
+    inset-inline-start: 10px;
+    bottom: 10px;
+    font-size: 13px;
+    padding-block: 4px;
+    padding-inline: 4px 12px;
+    gap: 8px;
+  }
+  .film-play-dot,
+  .film-main .film-play-dot {
+    width: 24px;
+    height: 24px;
   }
 }
