@@ -96,3 +96,13 @@ flowchart LR
   EF2 --> G2
 ```
 
+## Why we built it this way
+
+| Choice | Instead of | Why |
+| --- | --- | --- |
+| Static site plus Supabase | Our own server | Nothing to run or pay for. Sign-in, database and storage come ready and secure |
+| Every check inside the database | Checking in the browser | The phone can change its own code. It can't change the database |
+| A signed code that changes 5 times a second | A fixed QR, or one that changes every 30 seconds | A photo or a forwarded screenshot works from home. Frames that are only valid for about 3 seconds, filmed live, don't |
+| The projector signs its own frames | Asking the server for every frame | The code keeps moving even on weak classroom Wi-Fi. Only lecturers can read the key |
+| Plain HTML and JavaScript | React with a build step | Easy to read, host and hand over |
+| Each lecturer's own Gemini key | One shared key on a server | No cost to us, and no AI server to protect |
