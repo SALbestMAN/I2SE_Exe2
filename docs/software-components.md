@@ -12,3 +12,47 @@ The system has three layers: the pages, shared browser code, and Supabase. Only 
 | Zoom, Google Drive, YouTube | Where lecture recordings come from |
 | Moodle | Only an exported student list. We never write back to it |
 
+## Main parts
+
+```mermaid
+flowchart TB
+  subgraph Browser
+    LP["C-1 Lecturer pages"]
+    SP["C-2 Student pages"]
+    UI["C-3 ui.js, i18n.js<br/>page parts, translation"]
+    FR["C-4 frames.js<br/>draws and reads the QR"]
+    CSV["C-5 csv.js, export.js<br/>student lists, Excel"]
+    AI["C-6 ai.js<br/>Gemini, GitHub, copy check"]
+    FI["C-7 files.js, ink.js<br/>slides and drawing"]
+    API["C-8 api-supabase.js<br/>the data layer"]
+  end
+  subgraph Supabase
+    AU["C-9 Auth (Google)"]
+    DB[("C-10 PostgreSQL<br/>tables, rules, checks")]
+    ST["C-11 Storage<br/>slides, homework, files"]
+    EF["C-12 Edge Function<br/>fetch-recording"]
+  end
+  G["Gemini"]
+  LP & SP --> UI & FR & CSV & AI & FI & API
+  API --> AU & DB & ST
+  AI --> G
+  AI --> EF --> G
+```
+
+Each component has an ID. The [requirements](SRS.md) and the [testing strategy](testing-strategy.md) use these IDs.
+
+| ID | Component | What it does | Requirements |
+| --- | --- | --- | --- |
+| C-1 | Lecturer pages (10) | Courses, the live room on the projector, students, attendance, summaries, homework, inbox, requests | REQ-02, 03, 05, 07, 08, 12–15 |
+| C-2 | Student pages (6) | Home, check-in, course, homework, attendance, my questions | REQ-04, 06, 09–11 |
+| C-3 | `ui.js`, `i18n.js` | The shared left column, dialogs and messages, and translation to Hebrew and Arabic | NFR-03, NFR-04 |
+| C-4 | `frames.js` | Draws the signed QR code 5 times a second, and reads it from the camera | REQ-05, REQ-06 |
+| C-5 | `csv.js`, `export.js` | Reads student lists, and exports attendance to CSV and Excel | REQ-03, REQ-08 |
+| C-6 | `ai.js` | Calls Gemini for summaries and reviews, reads GitHub repositories, finds copied code | REQ-13, REQ-14 |
+| C-7 | `files.js`, `ink.js` | Turns PDFs and pictures into slides, and handles drawing on slides and the whiteboard | REQ-12 |
+| C-8 | `api-supabase.js` (data layer) | The only code that talks to the server. The tests swap in a copy with sample data | all |
+| C-9 | Supabase Auth | Google sign-in. Every database rule uses the signed-in email | REQ-01, NFR-01 |
+| C-10 | Database (`schema.sql`) | Tables, access rules, and the functions that run every check, above all `submit_scan` | REQ-02, 04, 06, 07, 09–11, 15, NFR-01, NFR-02 |
+| C-11 | Storage | Three private folders: slides, homework files, kept materials | REQ-12, REQ-14 |
+| C-12 | Edge Function `fetch-recording` | Opens Zoom and Drive recordings and copies them to Gemini in pieces | REQ-13 |
+
