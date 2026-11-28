@@ -49,3 +49,13 @@ All test data is made up. The database tests use these people, with invented `@u
 
 The browser tests use invented names and `@x.com` emails. We never use the real student list.
 
+## When to start and when we're done
+
+**Start:** the schema loads with no errors, and every page opens with no script errors.
+
+**Done:** all of these are true:
+
+- every automated test passes;
+- every Must requirement has at least one passing test (see the traceability table in the [SRS](SRS.md#traceability));
+- the checks by hand are done.
+
