@@ -164,3 +164,30 @@ stateDiagram-v2
 | Open | Checked as the first round |
 | SecondCheck | Checked as the second round. First-round frames are refused (TC-12, TC-13) |
 
+## Sequence diagram: a student checks in (UC-01)
+
+The laptop asks the database for the lecture's key once, then signs and draws the frames by itself, so the code keeps moving even on a slow network. The phone never sees the key. It only sends what it read, and the database signs each frame again to see if it matches.
+
+```mermaid
+sequenceDiagram
+  participant P as Projector laptop (live.html)
+  participant D as Database (Supabase)
+  participant S as Student phone (scan.html)
+  P->>D: frame_key(session)ش
+  D-->>P: key, short id, server time
+  loop every 200 ms
+    P->>P: sign and draw the next frame
+  end
+  S->>D: begin_scan(session)
+  D-->>S: scan id, start time saved
+  S->>D: scan_ping x 3
+  D-->>S: connection speed
+  P--)S: the camera reads 6+ frames in about 1.5 s
+  S->>D: submit_scan(frames, timing, location)
+  Note over D: one call checks everything: on the list, genuine, in order, fresh, real-time speed, Wi-Fi, distance
+  D->>D: save attendance, or a blocked attempt
+  D-->>S: result and every check (ticks on the phone)
+  P->>D: every 2 s: how many checked in
+  D-->>P: the count on the projector goes up
+```
+
