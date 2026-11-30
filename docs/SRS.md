@@ -73,6 +73,7 @@
 | NFR-05 Speed | The projector code changes at least 4 times a second, even on a slow network. | TC-57 |
 | NFR-06 Cost | It runs on free plans only. | The live site |
 | NFR-07 Offline | A question written with no connection is sent when the connection comes back. | Checked by hand |
+| NFR-08 Quick pages | After the first visit, a page opens from a copy kept in the browser, and only the data is loaded. The data itself (attendance, questions, polls) is never kept, so it is always up to date. If the data takes long, the live room shows a short "still getting things ready" message instead of an empty page. | Checked by hand |
 
 ## External interfaces
 
