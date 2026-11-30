@@ -123,10 +123,14 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --dur-press: 140ms;
-  --dur-fast: 180ms;
-  --dur-base: 240ms;
-  --dur-slow: 420ms;
+  --dur-press: 160ms;
+  --dur-fast: 220ms;
+  --dur-base: 300ms;
+  --dur-slow: 520ms;
+  /* One calm curve and one length for every page change, so all moving parts travel
+     together instead of each at its own speed. */
+  --ease-page: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-page: 620ms;
   --side-w: 240px;
 }
 
@@ -2825,74 +2829,43 @@ body.deck-open {
   navigation: auto;
 }
 ::view-transition-old(root) {
-  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out;
+  animation: 200ms ease-out both vt-out;
 }
 ::view-transition-new(root) {
-  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in;
+  animation: 460ms var(--ease-page) 90ms both vt-in;
 }
 @keyframes vt-out {
   to {
     opacity: 0;
-    transform: translateY(-5px) scale(0.995);
   }
 }
 @keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.988);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(8px);
   }
 }
 
 /* =============================================================================
-   Going deeper, the new page comes from the right; going back, from the left. A short
-   distance, so it shows direction without travelling far.
+   Going deeper, the new page drifts in from the right; going back, from the left. Only
+   a few pixels, so it shows direction without the page swinging around.
    ============================================================================= */
-:root:active-view-transition-type(forward)::view-transition-old(root) {
-  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out-left;
-}
 :root:active-view-transition-type(forward)::view-transition-new(root) {
-  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-right;
-}
-:root:active-view-transition-type(back)::view-transition-old(root) {
-  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out-right;
+  animation: 460ms var(--ease-page) 90ms both vt-in-right;
 }
 :root:active-view-transition-type(back)::view-transition-new(root) {
-  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-left;
-}
-@keyframes vt-out-left {
-  to {
-    opacity: 0;
-    transform: translate(-12px, -3px) scale(0.995);
-  }
+  animation: 460ms var(--ease-page) 90ms both vt-in-left;
 }
 @keyframes vt-in-right {
   from {
     opacity: 0;
-    transform: translate(16px, 7px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes vt-out-right {
-  to {
-    opacity: 0;
-    transform: translate(12px, -3px) scale(0.995);
+    transform: translateX(14px);
   }
 }
 @keyframes vt-in-left {
   from {
     opacity: 0;
-    transform: translate(-16px, 7px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(-14px);
   }
 }
 .sidebar {
@@ -2942,16 +2915,16 @@ body.deck-open {
    out) fades instead of flying.
    ============================================================================= */
 ::view-transition-old(*):only-child {
-  animation: 140ms ease both vt-out !important;
+  animation: 200ms ease-out both vt-out !important;
 }
 ::view-transition-new(*):only-child {
-  animation: 430ms cubic-bezier(0.16, 1, 0.3, 1) 65ms both vt-in !important;
+  animation: 460ms var(--ease-page) 90ms both vt-in !important;
 }
 ::view-transition-group(nav-mark),
 ::view-transition-group(nav-course),
 ::view-transition-group(tab-ink) {
-  animation-duration: 520ms;
-  animation-timing-function: var(--ease-out);
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-page);
   z-index: 2;
 }
 ::view-transition-group(course-title),
@@ -2961,8 +2934,11 @@ body.deck-open {
 ::view-transition-group(focus-panel),
 ::view-transition-group(live-panel),
 ::view-transition-group(live-tab) {
-  animation-duration: 460ms;
-  animation-timing-function: var(--ease-out);
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-page);
+}
+::view-transition-group(course-book) {
+  z-index: 3;
 }
 ::view-transition-old(course-title),
 ::view-transition-new(course-title),
@@ -2973,18 +2949,39 @@ body.deck-open {
   object-fit: none;
   object-position: left top;
 }
+::view-transition-old(course-title),
+::view-transition-old(page-title) {
+  animation: 180ms ease-out both vt-out;
+}
+::view-transition-new(course-title),
+::view-transition-new(page-title) {
+  animation: 380ms ease-out 200ms both vt-fade-in;
+}
+::view-transition-old(head-stats),
+::view-transition-old(focus-panel) {
+  animation: 200ms ease-out both vt-out;
+}
+::view-transition-new(head-stats),
+::view-transition-new(focus-panel) {
+  animation: 380ms ease-out 160ms both vt-fade-in;
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 ::view-transition-old(nav-mark),
 ::view-transition-old(nav-course) {
-  animation: 200ms ease both vt-out;
+  animation: 240ms ease-out both vt-out;
 }
 ::view-transition-new(nav-mark),
 ::view-transition-new(nav-course) {
-  animation: 260ms ease both vt-in;
+  animation: 360ms ease-out 120ms both vt-fade-in;
 }
 ::view-transition-group(live-panel),
 ::view-transition-group(live-tab) {
-  animation-duration: 620ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-page);
 }
 /* A tab change is local to its panel; keep the whole live room perfectly still. */
 html.live-tab-transition::view-transition-old(root),
@@ -3013,33 +3010,6 @@ html.live-tab-transition::view-transition-new(root) {
   to {
     opacity: 1;
   }
-}
-/* Staggered Reveal: shared elements arrive in a calm, readable sequence. */
-::view-transition-group(nav-mark) {
-  animation-delay: 35ms;
-}
-::view-transition-group(nav-course) {
-  animation-delay: 75ms;
-}
-::view-transition-group(tab-ink) {
-  animation-delay: 95ms;
-}
-::view-transition-group(course-book) {
-  animation-delay: 105ms;
-}
-::view-transition-group(course-title),
-::view-transition-group(page-title) {
-  animation-delay: 145ms;
-}
-::view-transition-group(head-stats) {
-  animation-delay: 225ms;
-}
-::view-transition-group(focus-panel) {
-  animation-delay: 315ms;
-}
-::view-transition-group(live-panel),
-::view-transition-group(live-tab) {
-  animation-delay: 80ms;
 }
 ::view-transition-old(live-panel) {
   animation: 240ms ease both live-panel-out;
@@ -4535,9 +4505,10 @@ body.has-side {
   ::view-transition-group(*) {
     animation-duration: 1ms !important;
   }
+  ::view-transition-new(root),
   :root:active-view-transition-type(forward)::view-transition-new(root),
   :root:active-view-transition-type(back)::view-transition-new(root) {
-    animation: 200ms ease both vt-in;
+    animation: 240ms ease both vt-fade-in;
   }
   :root:active-view-transition-type(forward)::view-transition-old(root),
   :root:active-view-transition-type(back)::view-transition-old(root) {
