@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- =============================================================================
-     A course's student list. The lecturer imports students from a CSV or Excel file (the
-     Moodle export works as it is), adds students by hand, changes groups, approves join
-     requests and removes students. ID numbers are never stored.
+     Join requests: students who asked to join a course with its code, and students who
+     could not check in and asked to be marked present. The lecturer approves or refuses
+     each one.
      ============================================================================= -->
 <html lang="en">
   <head>
@@ -12,7 +12,7 @@
     <meta name="supported-color-schemes" content="light dark" />
     <meta name="theme-color" content="#F3F0E8" />
     <meta name="darkreader-lock" />
-    <title>Students</title>
+    <title>Requests</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -65,471 +65,214 @@
     </script>
     <div id="topbar"></div>
     <main class="container">
-      <div id="course-head" data-tab="students"></div>
-
-      <div class="split" style="align-items: stretch">
-        <!-- =============================================================================
-         Import from a CSV or Excel file: drop the file, check which column is which, see the
-         problems, import.
-         ============================================================================= -->
-        <section class="main card stack" style="padding: 24px; gap: 16px">
-          <div>
-            <h2 style="font-size: 19px">Import from CSV</h2>
-            <p class="small muted" style="margin-top: 4px">
-              Upload the student list (for example the Moodle participants
-              export). First name, last name, email and group are matched
-              automatically; you can change them. ID numbers are ignored.
-            </p>
-          </div>
-
-          <label
-            class="dropzone"
-            for="csv-input"
-            id="dropzone"
-            style="cursor: pointer"
+      <header class="page-head">
+        <div>
+          <span class="kicker" id="kicker">&nbsp;</span>
+          <h1 class="page-title">
+            Waiting <span class="serif">on <span class="hl">you.</span></span>
+          </h1>
+        </div>
+      </header>
+      <section aria-labelledby="join-h">
+        <div
+          class="row wrap"
+          style="
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 10px;
+          "
+        >
+          <h2
+            id="join-h"
+            class="sx-title"
+            style="font-size: 30px; font-weight: 900; letter-spacing: -0.045em"
           >
-            <span id="dz-icon"></span>
-            <div style="flex: 1; min-width: 180px">
-              <p style="font-weight: 600" id="csv-name">
-                Drop a .csv file here
-              </p>
-              <p class="small muted" id="csv-meta">or click to choose one</p>
-            </div>
-            <span class="btn">Choose file</span>
-            <input
-              type="file"
-              id="csv-input"
-              accept=".csv,text/csv"
-              class="sr-only"
-            />
-          </label>
-
-          <div id="csv-result" class="stack hidden" style="gap: 16px">
-            <div
-              class="grid-2"
-              id="col-map"
-              style="
-                grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-              "
-            ></div>
-            <div class="row wrap" style="gap: 10px" id="csv-chips"></div>
-            <div class="issues hidden" id="csv-issues"></div>
-            <div>
-              <p class="small muted" style="margin-bottom: 6px">
-                Preview (first 5)
-              </p>
-              <div
-                class="table-scroll"
-                style="border: 1px solid var(--border); border-radius: 12px"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Line</th>
-                      <th>First name</th>
-                      <th>Last name</th>
-                      <th>Email</th>
-                      <th>Group</th>
-                    </tr>
-                  </thead>
-                  <tbody id="csv-preview"></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="row" style="justify-content: flex-end; gap: 10px">
-              <button type="button" class="btn" id="csv-cancel">Cancel</button>
-              <button
-                type="button"
-                class="btn btn-primary"
-                id="import-btn"
-              ></button>
-            </div>
-          </div>
-        </section>
-
-        <!-- =============================================================================
-         Add one student by hand.
-         ============================================================================= -->
-        <section class="side card stack" style="padding: 24px; gap: 14px">
-          <div>
-            <h2 style="font-size: 19px">Add a student</h2>
-            <p class="small muted" style="margin-top: 4px">
-              For late registrations.
-            </p>
-          </div>
-          <form class="stack" style="gap: 14px" id="add-form">
-            <div class="grid-2">
-              <label class="field"
-                >First name<input
-                  id="add-first"
-                  dir="auto"
-                  autocomplete="off"
-                  required
-              /></label>
-              <label class="field"
-                >Last name<input id="add-last" dir="auto" autocomplete="off"
-              /></label>
-            </div>
-            <label class="field"
-              >Email<input
-                id="add-email"
-                type="email"
-                placeholder="name@gmail.com"
-                autocomplete="off"
-                required
-            /></label>
-            <label class="field"
-              >Group<input
-                id="add-group"
-                placeholder="e.g. 2"
-                autocomplete="off"
-                inputmode="numeric"
-                maxlength="20"
-            /></label>
-            <button class="btn btn-dark btn-lg">Add student</button>
-          </form>
-          <p class="small muted">
-            Students can also join with the code. If their email is not on this
-            list, you get a request to approve.
-          </p>
-        </section>
-      </div>
-
-      <!-- =============================================================================
-       The student list.
-       ============================================================================= -->
-      <section class="table-card">
-        <div class="table-head">
-          <h2 style="font-size: 19px">Course list</h2>
-          <span class="small muted" id="roster-count"></span>
-          <label style="margin-left: auto"
-            ><span class="sr-only">Search students</span>
-            <input
-              type="search"
-              id="search"
-              class="input"
-              placeholder="Search name, email or group"
-              style="width: 260px; max-width: 100%; height: 40px"
-          /></label>
+            Join <span class="serif">requests</span>
+          </h2>
+          <span class="mono muted" style="font-size: 10px"
+            >Their Google email wasn't on the course list</span
+          >
         </div>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>First name</th>
-                <th>Last name</th>
-                <th>Email</th>
-                <th>Group</th>
-                <th>Status</th>
-                <th><span class="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody id="roster-body"></tbody>
-          </table>
+        <div id="joins"></div>
+      </section>
+      <section aria-labelledby="att-h">
+        <div
+          class="row wrap"
+          style="
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 10px;
+          "
+        >
+          <h2
+            id="att-h"
+            class="sx-title"
+            style="font-size: 30px; font-weight: 900; letter-spacing: -0.045em"
+          >
+            Mark me <span class="serif">present</span>
+          </h2>
+          <span class="mono muted" style="font-size: 10px"
+            >Students who couldn't check in</span
+          >
         </div>
+        <div id="atts"></div>
       </section>
     </main>
-
     <script src="../js/config.js?v=7.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/api-supabase.js?v=7.0"></script>
-    <script src="../js/csv.js?v=7.0"></script>
     <script src="../js/ui.js?v=7.2"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
     <script src="../js/curtain.js?v=7.4"></script>
     <script src="../js/motion.js?v=7.1"></script>
     <script>
       // =============================================================================
-      // The student list page's code.
+      // The requests page's code.
       // =============================================================================
       (async () => {
-        renderTopbar();
-        const course = await getCourse();
-        if (!course) {
-          location.href = "courses.html";
-          return;
-        }
-        $("#dz-icon").innerHTML = icon("file", 32, "#1D1D1F", 1.6);
+        renderTopbar("requests");
 
         // =============================================================================
-        // The file being imported: its rows, which column is which, and the result of checking
-        // it.
+        // The two lists on this page: join requests and attendance requests.
         // =============================================================================
-        let csvRows = null,
-          map = null,
-          result = null;
+        let data = { joins: [], atts: [] };
 
         // =============================================================================
-        // Reads the file the lecturer dropped or picked and guesses which column is which.
+        // The line shown when a list is empty.
         // =============================================================================
-        function readFile(file) {
-          if (!file) return;
-          if (!/\.csv$/i.test(file.name))
-            return toast("Please choose a .csv file");
-          const reader = new FileReader();
-          reader.onload = () => {
-            csvRows = CSV.parse(reader.result);
-            if (csvRows.length < 2) return toast("The file looks empty");
-            map = CSV.guess(csvRows);
-            if (API.isRemote) map.id = -1;
-            setText($("#csv-name"), file.name);
-            setText(
-              $("#csv-meta"),
-              `${csvRows.length - 1} rows, ${csvRows[0].length} columns`,
-            );
-            renderMap();
-            rebuild();
-            $("#csv-result").classList.remove("hidden");
-          };
-          reader.readAsText(file, "utf-8");
-        }
+        const empty = (t) =>
+          `<p class="serif muted" style="font-size:22px;padding:18px 0">${t}</p>`;
 
         // =============================================================================
-        // Shows a drop-down for each kind of column (first name, last name, email, group), so
-        // the lecturer can fix the guess.
+        // Draws both lists of requests, each with Approve and Refuse buttons.
         // =============================================================================
-        function renderMap() {
-          const headers = csvRows[0];
-          // The choices in one drop-down: every column of the file.
-          const opts = (sel, allowNone) =>
-            (allowNone
-              ? `<option value="-1" ${sel < 0 ? "selected" : ""}>None</option>`
-              : "") +
-            headers
-              .map(
-                (h, i) =>
-                  `<option value="${i}" ${i === sel ? "selected" : ""}>${esc(h || "Column " + (i + 1))}</option>`,
-              )
-              .join("");
-          $("#col-map").innerHTML = `
-      <label class="field">First name (or full name)<select data-k="first" dir="auto">${opts(map.first, false)}</select></label>
-      <label class="field">Last name<select data-k="last" dir="auto">${opts(map.last, true)}</select></label>
-      <label class="field">Email<select data-k="email" dir="auto">${opts(map.email, false)}</select></label>
-      <label class="field">Group<select data-k="group" dir="auto">${opts(map.group, true)}</select></label>`;
-          $all("#col-map select").forEach((s) =>
-            s.addEventListener("change", () => {
-              map[s.dataset.k] = Number(s.value);
-              rebuild();
-            }),
-          );
-        }
-
-        // =============================================================================
-        // Checks the file with the chosen columns and shows how many students are ready to
-        // import, how many are already on the list, and which rows have problems.
-        // =============================================================================
-        async function rebuild() {
-          const existing = (await API.getRoster(course.id)).map((s) => s.email);
-          result = CSV.build(csvRows, map, existing);
-          $("#csv-chips").innerHTML = `
-      <span class="chip ok">✓ ${result.students.length} ready</span>
-      ${result.issues.length ? `<span class="chip warn">! ${result.issues.length} with a problem (skipped)</span>` : ""}
-      ${result.duplicates ? `<span class="chip">${result.duplicates} duplicate${result.duplicates > 1 ? "s" : ""} in file</span>` : ""}
-      ${result.alreadyListed ? `<span class="chip">${result.alreadyListed} already on the list</span>` : ""}`;
-          $("#csv-issues").classList.toggle("hidden", !result.issues.length);
-          $("#csv-issues").innerHTML = result.issues
-            .map(
-              (i) => `
-      <div class="issue">
-        <span class="small" style="font-weight:600;color:var(--warn-ink);min-width:56px">Line ${i.row}</span>
-        <span style="flex:1;min-width:160px" dir="auto">${esc(i.name)}, <span class="muted">${esc(i.value)}</span></span>
-        <span class="small" style="color:var(--warn-ink)">${esc(i.problem)}</span>
-      </div>`,
-            )
-            .join("");
-          $("#csv-preview").innerHTML =
-            result.students
-              .slice(0, 5)
-              .map(
-                (s) => `
-      <tr><td class="muted">${s.row}</td><td dir="auto" style="font-weight:600">${esc(s.firstName)}</td><td dir="auto" style="font-weight:600">${esc(s.lastName)}</td>
-          <td class="muted">${esc(s.email)}</td><td class="muted">${esc(s.group || "–")}</td></tr>`,
-              )
-              .join("") ||
-            `<tr><td colspan="5" class="muted">Nothing to import with these columns.</td></tr>`;
+        function draw() {
+          const { joins, atts } = data;
           setText(
-            $("#import-btn"),
-            `Import ${result.students.length} students`,
+            $("#kicker"),
+            `${joins.length} to join · ${atts.length} to mark present`,
           );
-          $("#import-btn").disabled = !result.students.length;
-        }
-
-        // =============================================================================
-        // Clears the import, ready for another file.
-        // =============================================================================
-        function resetImport() {
-          csvRows = null;
-          $("#csv-input").value = "";
-          $("#csv-result").classList.add("hidden");
-          setText($("#csv-name"), "Drop a .csv file here");
-          setText($("#csv-meta"), "or click to choose one");
-        }
-
-        $("#csv-input").addEventListener("change", (e) =>
-          readFile(e.target.files[0]),
-        );
-
-        // =============================================================================
-        // The drop area: drag a file onto it, or click to pick one.
-        // =============================================================================
-        const dz = $("#dropzone");
-        ["dragover", "dragenter"].forEach((ev) =>
-          dz.addEventListener(ev, (e) => {
-            e.preventDefault();
-            dz.style.borderColor = "#1D1D1F";
-          }),
-        );
-        ["dragleave", "drop"].forEach((ev) =>
-          dz.addEventListener(ev, () => (dz.style.borderColor = "")),
-        );
-        dz.addEventListener("drop", (e) => {
-          e.preventDefault();
-          readFile(e.dataTransfer.files[0]);
-        });
-        $("#csv-cancel").addEventListener("click", resetImport);
-
-        // =============================================================================
-        // Imports the students that are ready.
-        // =============================================================================
-        $("#import-btn").addEventListener("click", async () => {
-          $("#import-btn").disabled = true;
-          const { added, skipped } = await API.importStudents(
-            course.id,
-            result.students,
-          );
-          toast(
-            `Imported ${added} students${skipped ? `, ${skipped} skipped` : ""}`,
-          );
-          resetImport();
-          renderRoster();
-        });
-
-        // =============================================================================
-        // The label for each kind of student: on the list, joined, or asked to join.
-        // =============================================================================
-        const STATUS = {
-          listed: '<span class="chip">On the list</span>',
-          joined: `<span class="chip ok">${{ he: "הצטרף לקורס", ar: "انضم إلى المساق" }[window.I18N?.lang] || "Joined the course"}</span>`,
-          request: '<span class="chip warn">Wants to join</span>',
-        };
-
-        // =============================================================================
-        // The list as last loaded, so typing in the search box does not need the server.
-        // =============================================================================
-        let rosterCache = [];
-
-        // =============================================================================
-        // Draws the student list, filtered by the search box, with join requests on top, each
-        // student's group, and buttons.
-        // =============================================================================
-        async function renderRoster(useCache) {
-          const all = useCache
-            ? rosterCache
-            : (rosterCache = await API.getRoster(course.id));
-          const q = $("#search").value.trim().toLowerCase();
-          const list = all
-            .filter((s) =>
-              (s.name + " " + s.email + " " + s.group)
-                .toLowerCase()
-                .includes(q),
-            )
-            .sort(
-              (a, b) =>
-                (a.status === "request" ? -1 : 0) -
-                (b.status === "request" ? -1 : 0),
-            );
-          const req = all.filter((s) => s.status === "request").length;
-          setText(
-            $("#roster-count"),
-            `${all.length - req} on the list, ${all.filter((s) => s.status === "joined").length} joined` +
-              (req ? `, ${req} request${req > 1 ? "s" : ""}` : ""),
-          );
-          const changed = setHTML(
-            $("#roster-body"),
-            list.length
-              ? list
+          setHTML(
+            $("#joins"),
+            joins.length
+              ? joins
                   .map(
-                    (s) => `
-      <tr>
-        <td dir="auto" style="font-weight:600">${esc(s.firstName)}</td>
-        <td dir="auto" style="font-weight:600">${esc(s.lastName)}</td>
-        <td class="muted">${esc(s.email)}</td>
-        <td><input class="group-input" value="${esc(s.group)}" data-group="${esc(s.email)}" aria-label="Group of ${esc(s.name)}" maxlength="20" placeholder="–"></td>
-        <td>${STATUS[s.status]}</td>
-        <td style="text-align:right">
-          ${s.status === "request" ? `<button class="btn btn-primary" style="min-height:34px;font-size:12px" data-approve="${esc(s.email)}">Approve</button>` : ""}
-          <button class="icon-btn" aria-label="Remove ${esc(s.name)}" data-remove="${esc(s.email)}">${icon("trash", 18, "#68686D")}</button>
-        </td>
-      </tr>`,
+                    ({ r, c }) => `
+      <div class="session-row">
+        <span class="avatar" style="width:44px;height:44px">${esc(initials(r.name || r.email))}</span>
+        <div style="flex:1 1 220px;min-width:0"><p class="s-title" dir="auto">${esc(r.name || r.email)}</p>
+          <p class="mono muted" style="font-size:11px;text-transform:none;letter-spacing:.02em" dir="ltr">${esc(r.email)} · ${esc(c.name)}</p></div>
+        <div class="s-actions"><button class="btn" data-deny="${esc(r.email)}" data-c="${c.id}">Decline</button><button class="btn btn-primary" data-approve="${esc(r.email)}" data-c="${c.id}">Let in</button></div>
+      </div>`,
                   )
                   .join("")
-              : `<tr><td colspan="6" class="muted" style="padding:28px 16px">${all.length ? "No match." : "No students yet. Import a CSV or add one manually."}</td></tr>`,
+              : empty("No one is waiting to join."),
           );
-          if (!changed) return;
-          $all("[data-approve]").forEach((b) =>
-            b.addEventListener("click", async () => {
-              await API.approveRequest(course.id, b.dataset.approve);
-              renderRoster();
-              toast("Approved");
-            }),
-          );
-          $all("[data-remove]").forEach((b) =>
-            b.addEventListener("click", async () => {
-              if (
-                await ask({
-                  title: "Remove this student?",
-                  message: `${b.dataset.remove} is taken off this course and its attendance sheet.`,
-                  confirm: "Remove student",
-                  danger: true,
-                })
-              )
-                API.removeStudent(course.id, b.dataset.remove).then(() => {
-                  toast("Student removed");
-                  renderRoster();
-                });
-            }),
+          setHTML(
+            $("#atts"),
+            atts.length
+              ? atts
+                  .map(
+                    ({ q, c }) => `
+      <div class="session-row" style="align-items:flex-start">
+        <div class="session-date"><b>${pad2(q.number)}</b><span>Lecture</span></div>
+        <div style="flex:1 1 240px;min-width:0">
+          <p class="s-title" dir="auto">${esc(q.name || q.email)}${q.group ? ` <span class="mono muted" style="font-size:10px">group ${esc(q.group)}</span>` : ""}</p>
+          <p class="serif" style="font-size:20px;margin-top:2px;text-align:left" dir="auto">“${esc(q.reason)}”</p>
+          <p class="mono muted" style="font-size:10px;margin-top:6px">${esc(c.name)} · asked ${fmtDate(q.createdAt)} ${fmtTime(q.createdAt).slice(0, 5)}</p>
+        </div>
+        <div class="s-actions"><button class="btn" data-decide="${q.id}" data-ok="0">Decline</button><button class="btn btn-primary" data-decide="${q.id}" data-ok="1">Mark present</button></div>
+      </div>`,
+                  )
+                  .join("")
+              : empty("Nobody asked to be marked present."),
           );
         }
 
         // =============================================================================
-        // The group can be changed right in the table. It saves when the lecturer leaves the
-        // box or presses Enter.
+        // The Approve and Refuse buttons on both lists.
         // =============================================================================
-        $("#roster-body").addEventListener("change", async (e) => {
-          const g = e.target.closest("[data-group]");
-          if (!g) return;
-          await API.setGroup(course.id, g.dataset.group, g.value);
-          const s = rosterCache.find((x) => x.email === g.dataset.group);
-          if (s) s.group = g.value.trim();
-          toast("Group saved");
-        });
-        $("#roster-body").addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && e.target.matches("[data-group]"))
-            e.target.blur();
-        });
-        $("#search").addEventListener("input", () => renderRoster(true));
-        renderRoster();
-        API.onChange(() => {
-          if (!document.activeElement?.matches?.("[data-group], #search"))
-            renderRoster();
+        document.querySelector("main").addEventListener("click", async (e) => {
+          const a = e.target.closest("[data-approve]"),
+            d = e.target.closest("[data-deny]"),
+            q = e.target.closest("[data-decide]");
+          if (a) {
+            a.disabled = true;
+            await API.approveRequest(a.dataset.c, a.dataset.approve);
+            toast("Let in. They can open the course now.");
+            render();
+          }
+          if (
+            d &&
+            (await ask({
+              title: "Decline this request?",
+              message: `${d.dataset.deny} won't be added to the course. They can ask again with the code.`,
+              confirm: "Decline",
+              danger: true,
+            }))
+          ) {
+            await API.removeStudent(d.dataset.c, d.dataset.deny);
+            toast("Request declined");
+            render();
+          }
+          if (q) {
+            q.closest(".session-row")
+              .querySelectorAll("button")
+              .forEach((x) => (x.disabled = true));
+            const res = await API.decideAttendanceRequest(
+              q.dataset.decide,
+              q.dataset.ok === "1",
+            );
+            if (res && !res.ok) toast(res.error);
+            else
+              toast(
+                q.dataset.ok === "1" ? "Marked present" : "Request declined",
+              );
+            render();
+          }
         });
 
         // =============================================================================
-        // Adds one student by hand.
+        // Loads the requests of all the lecturer's courses and draws them.
         // =============================================================================
-        $("#add-form").addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const res = await API.addStudent(course.id, {
-            firstName: $("#add-first").value,
-            lastName: $("#add-last").value,
-            email: $("#add-email").value,
-            group: $("#add-group").value,
-          });
-          if (!res.ok) return toast(res.error);
-          e.target.reset();
-          renderRoster();
-          toast(res.approved ? "Join request approved" : "Student added");
-        });
+        async function render() {
+          const courses = await API.listCourses();
+          const per = await Promise.all(
+            courses.map(async (c) => ({
+              c,
+              roster: await API.getRoster(c.id),
+              reqs: await API.listAttendanceRequests(c.id).catch(() => []),
+            })),
+          );
+          data = {
+            joins: per.flatMap(({ c, roster }) =>
+              roster
+                .filter((r) => r.status === "request")
+                .map((r) => ({ r, c: { id: c.id, name: c.name } })),
+            ),
+            atts: per.flatMap(({ c, reqs }) =>
+              (reqs || [])
+                .filter((q) => q.status === "pending")
+                .map((q) => ({ q, c: { id: c.id, name: c.name } })),
+            ),
+          };
+          cacheSet("requests", data);
+          draw();
+        }
+
+        // =============================================================================
+        // Shows what this tab saw last time, then loads fresh data and keeps refreshing.
+        // =============================================================================
+        const cached = cacheGet("requests");
+        if (cached) {
+          data = cached;
+          draw();
+          bootDone();
+        }
+        render();
+        API.onChange(render);
       })();
     </script>
     <span id="page-end" hidden></span>
