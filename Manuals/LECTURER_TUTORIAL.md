@@ -22,3 +22,12 @@ This is the tutorial for **lecturers**. It walks you through everything the site
 | 09 | The inbox | Every question in one place, and the site's three languages |
 
 
+## Quick start
+
+1. Sign in with your university Google account and choose **Lecturer**.
+2. Open the blank book on your shelf, name the course, add its weekly times, and save.
+3. Share the course **join code** with your students, or import the Moodle participants list.
+4. In class, press **Start lecture** and open attendance on the projector.
+
+> The site works in English, Hebrew and Arabic. Pick yours from the account menu.
+
