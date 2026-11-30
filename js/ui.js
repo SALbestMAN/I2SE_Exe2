@@ -1,6 +1,31 @@
 // =============================================================================
 // Shared pieces used by every page. First the icons, as small SVG drawings by name.
 // =============================================================================
+// Register the tiny static-shell cache on HTTPS. It warms routes after first paint so
+// later page changes do not wait on 3G; account and Supabase responses are not cached.
+(function registerQuickShell() {
+  const script = document.currentScript;
+  if (!script || !navigator.serviceWorker || location.protocol !== "https:")
+    return;
+  const appRoot = new URL("../", script.src);
+  navigator.serviceWorker
+    .register(new URL("service-worker.js", appRoot), {
+      scope: appRoot.pathname,
+    })
+    .then(() => {
+      const warm = () =>
+        navigator.serviceWorker.ready.then((registration) =>
+          (registration.active || registration.waiting)?.postMessage({
+            type: "WARM_ROUTES",
+          }),
+        );
+      if ("requestIdleCallback" in window)
+        requestIdleCallback(warm, { timeout: 1800 });
+      else setTimeout(warm, 1200);
+    })
+    .catch(() => {});
+})();
+
 const ICONS = {
   pen: '<path d="M14.5 5.5l4 4L8 20H4v-4z"/><path d="M12.5 7.5l4 4"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -1095,7 +1120,13 @@ function bootDone() {
   addEventListener("load", () =>
     setTimeout(() => BOOT.n <= 0 && bootDone(), 250),
   );
-  setTimeout(bootDone, 9000);
+  setTimeout(() => {
+    if (document.querySelector(".curtain") && BOOT.n > 0) {
+      window.Curtain?.waiting();
+      return;
+    }
+    bootDone();
+  }, 9000);
   if ($("#course-head")) renderCourseHead();
 })();
 
@@ -1105,6 +1136,36 @@ function bootDone() {
 // =============================================================================
 const BACK_LINKS =
   '.back-link, [aria-label="Back"], [aria-label="Cancel"], [data-back]';
+
+// Warm nearby same-site pages before a click. This keeps the document navigation short
+// so the browser's own loading indicator is less likely to linger during the transition.
+const warmedRoutes = new Set();
+function warmRoute(a) {
+  if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self"))
+    return;
+  const url = new URL(a.href, location.href);
+  if (
+    url.origin !== location.origin ||
+    !/\.html$|\/$/.test(url.pathname) ||
+    (url.pathname === location.pathname && url.search === location.search) ||
+    warmedRoutes.has(url.href) ||
+    warmedRoutes.size >= 8
+  )
+    return;
+  warmedRoutes.add(url.href);
+  const hint = document.createElement("link");
+  hint.rel = "prefetch";
+  hint.as = "document";
+  hint.href = url.href;
+  document.head.appendChild(hint);
+}
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType === "touch") return;
+  warmRoute(e.target.closest?.("a[href]"));
+});
+document.addEventListener("focusin", (e) =>
+  warmRoute(e.target.closest?.("a[href]")),
+);
 
 // =============================================================================
 // Remembers whether the link the user clicked goes back or deeper.
