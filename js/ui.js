@@ -1170,6 +1170,75 @@ document.addEventListener("focusin", (e) =>
 );
 
 // =============================================================================
+// A link to a part of the page that is already open (like "My shelf" on Today) glides
+// there gently instead of jumping. It slows down as it arrives, and stops if the person
+// scrolls by themselves on the way.
+// =============================================================================
+function glideTo(el, after) {
+  const top = window.innerWidth <= 760 ? 72 : 28,
+    max = document.documentElement.scrollHeight - innerHeight,
+    goal = Math.max(
+      0,
+      Math.min(max, scrollY + el.getBoundingClientRect().top - top),
+    ),
+    dist = goal - scrollY,
+    finish = () => after?.();
+  if (Math.abs(dist) < 4) return finish();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scrollTo(0, goal);
+    return finish();
+  }
+  const ms = Math.min(1100, 600 + Math.abs(dist) * 0.45),
+    ease = (t) => 1 - Math.pow(1 - t, 4);
+  const lenis = window.Curtain?.lenis;
+  if (lenis) {
+    lenis.scrollTo(goal, {
+      duration: ms / 1000,
+      easing: ease,
+      onComplete: finish,
+    });
+    return;
+  }
+  const from = scrollY,
+    t0 = performance.now();
+  let stopped = false;
+  const stop = () => (stopped = true);
+  addEventListener("wheel", stop, { once: true, passive: true });
+  addEventListener("touchstart", stop, { once: true, passive: true });
+  (function step(now) {
+    if (stopped) return;
+    const t = Math.min(1, (now - t0) / ms);
+    scrollTo(0, from + dist * ease(t));
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      removeEventListener("wheel", stop);
+      removeEventListener("touchstart", stop);
+      finish();
+    }
+  })(t0);
+}
+document.addEventListener(
+  "click",
+  (e) => {
+    const a = e.target.closest?.("a[href*='#']");
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname !== location.pathname || url.search !== location.search)
+      return;
+    const target =
+      url.hash &&
+      document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    history.replaceState(history.state, "", url.hash);
+    glideTo(target);
+  },
+  true,
+);
+
+// =============================================================================
 // Remembers whether the link the user clicked goes back or deeper.
 // =============================================================================
 document.addEventListener(
