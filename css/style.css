@@ -1966,6 +1966,14 @@ tr.selected td {
 .live-banner.quiet .mono {
   color: var(--muted);
 }
+/* The italic words after the bold ones: a touch bigger (the serif runs small), normal
+   letter spacing and a real gap, so the two halves of the sentence don't run together. */
+.live-banner h2 .serif {
+  font-size: 1.14em;
+  letter-spacing: 0;
+  word-spacing: 0.06em;
+  margin-inline-start: 0.1em;
+}
 .live-banner.done {
   background: var(--ink);
 }
