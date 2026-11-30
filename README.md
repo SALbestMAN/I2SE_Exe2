@@ -76,4 +76,4 @@ The same three videos are on the sign-in page of the site.
 ## Authors
 
 **Solution & Implementation:**  
-**Salman Batheesh** & **Ade Kassem**
+**Salman Batheesh** & **Adi Kassem**
