@@ -1,6 +1,6 @@
 # Testing strategy
 
-We test hardest where cheating or a data leak could happen: the check-in rules and the access rules in the database. The look of the pages gets lighter testing. Every test belongs to one of the [software components](software-components.md) (C-1 to C-12) and to a [requirement](SRS.md).
+We test hardest where cheating or a data leak could happen: the check-in rules and the access rules in the database. The look of the pages gets lighter testing. Every test belongs to one of the [software components](software-components.md) (C-1 to C-13) and to a [requirement](SRS.md).
 
 **Last run, 26 Nov 2026: 62 tests, all passed.**
 
@@ -20,6 +20,7 @@ We test hardest where cheating or a data leak could happen: the check-in rules a
 | C-10 Database | Check-in (genuine, fresh, real-time, Wi-Fi, distance), polls, questions, joining, requests, co-lecturers, and the access rules | TC-01 to TC-37 | Pass |
 | C-11 Storage | Uploading and opening files, checked by hand | By hand | Works |
 | C-12 Edge Function | A real Zoom recording, checked by hand | By hand | Works |
+| C-13 Service worker | Only runs on the live HTTPS site. Checked by hand: a second visit opens pages from the copy, and a changed file shows up after one more visit | By hand | Works |
 
 ## Test levels
 
@@ -37,6 +38,7 @@ We test hardest where cheating or a data leak could happen: the check-in rules a
 - Showing slides, drawing on them, and following them on a phone.
 - Summarizing a real Zoom recording, and reviewing one real homework.
 - Sending a question with the phone offline, then reconnecting.
+- Moving between pages on a slow connection (Chrome's "Slow 4G"): pages open from the kept copy, and the live room curtain shows its message and then lifts.
 
 ## Test data
 
