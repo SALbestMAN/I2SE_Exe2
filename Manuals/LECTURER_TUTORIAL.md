@@ -2,7 +2,7 @@
 
 This is the tutorial for **lecturers**. It walks you through everything the site does, from your first course, through a live lecture, to summaries and homework.
 
-[![Watch the video](https://youtu.be/jtjasnnQlEc)](https://youtu.be/jtjasnnQlEc)
+[![Watch the video](films/ad.jpg)](https://youtu.be/jtjasnnQlEc)
 
 
 ▶ **Video tour (4:28):** https://youtu.be/jtjasnnQlEc
