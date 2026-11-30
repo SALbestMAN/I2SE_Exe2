@@ -108,7 +108,7 @@ var Curtain = (() => {
         { transform: `translateX(${dir === "back" ? -100 : 100}%)` },
         { transform: "translateX(0)" },
       ],
-      { duration: 460, easing: EASE_COVER },
+      { duration: 600, easing: EASE_COVER },
     );
   }
 
@@ -140,7 +140,7 @@ var Curtain = (() => {
           { clipPath: "circle(150vmax at 50% 50%)" },
           { clipPath: "circle(0vmax at 50% 50%)" },
         ],
-        { duration: 520, easing: EASE_CIRCLE },
+        { duration: 640, easing: EASE_CIRCLE },
       );
     } else {
       edge(c, dir === "back" ? "left" : "right");
@@ -150,7 +150,7 @@ var Curtain = (() => {
           { transform: "translateX(0)" },
           { transform: `translateX(${dir === "back" ? 100 : -100}%)` },
         ],
-        { duration: 420, easing: EASE_REVEAL },
+        { duration: 600, easing: EASE_REVEAL },
       );
     }
     c.remove();
