@@ -63,6 +63,16 @@ We are building one website that solves both problems.
 | [Testing strategy](docs/testing-strategy.md) | How we test each component, and the results |
 | [Conclusion](docs/conclusion.md) | What we built and what we learned |
  
+## Guides and videos
+
+| For | Video | Guide |
+| --- | --- | --- |
+| Everyone | [The site in 30 seconds](https://youtu.be/a7moqDtqdkI) | — |
+| Lecturers | [Video tour (4:28)](https://youtu.be/jtjasnnQlEc) | [Lecturer tutorial](Manuals/LECTURER_TUTORIAL.md) · [PDF](Manuals/lecturer-guide.pdf) |
+| Students | [Video tour (2:47)](https://youtu.be/jbLt6Fsqpls) | [Student tutorial](Manuals/STUDENT_TUTORIAL.md) · [PDF](Manuals/student-guide.pdf) |
+
+The same three videos are on the sign-in page of the site.
+
 ## Authors
 
 **Solution & Implementation:**  
