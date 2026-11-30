@@ -7,3 +7,15 @@ This is the tutorial for **students**. It shows you how to join your course, che
 ▶ **Video tour (2:47):** https://youtu.be/jbLt6Fsqpls
   **The full guide (PDF):** [student-guide.pdf](student-guide.pdf)
 
+## What's inside
+
+| # | Chapter | What you'll learn |
+|---|---------|-------------------|
+| 01 | Join your course | Sign in, join with the course code, your shelf and Up next |
+| 02 | Check in | Scan the code on the projector, the second check, Ask lecturer |
+| 03 | In the lecture | Slides on your phone, polls, anonymous questions |
+| 04 | Lecture summaries | Read the summaries your lecturer shares |
+| 05 | Homework, reviewed | Hand in and get a score, point by point |
+| 06 | My attendance | Your record, requests, and your questions |
+| 07 | Your language | English, Hebrew or Arabic |
+
