@@ -2825,19 +2825,25 @@ body.deck-open {
   navigation: auto;
 }
 ::view-transition-old(root) {
-  animation: 140ms ease both vt-out;
+  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out;
 }
 ::view-transition-new(root) {
-  animation: 260ms ease 40ms both vt-in;
+  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in;
 }
 @keyframes vt-out {
   to {
     opacity: 0;
+    transform: translateY(-5px) scale(0.995);
   }
 }
 @keyframes vt-in {
   from {
     opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -2846,39 +2852,47 @@ body.deck-open {
    distance, so it shows direction without travelling far.
    ============================================================================= */
 :root:active-view-transition-type(forward)::view-transition-old(root) {
-  animation: 170ms var(--ease-out) both vt-out-left;
+  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out-left;
 }
 :root:active-view-transition-type(forward)::view-transition-new(root) {
-  animation: 340ms var(--ease-out) 30ms both vt-in-right;
+  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-right;
 }
 :root:active-view-transition-type(back)::view-transition-old(root) {
-  animation: 170ms var(--ease-out) both vt-out-right;
+  animation: 230ms cubic-bezier(0.4, 0, 1, 1) both vt-out-right;
 }
 :root:active-view-transition-type(back)::view-transition-new(root) {
-  animation: 340ms var(--ease-out) 30ms both vt-in-left;
+  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in-left;
 }
 @keyframes vt-out-left {
   to {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translate(-12px, -3px) scale(0.995);
   }
 }
 @keyframes vt-in-right {
   from {
     opacity: 0;
-    transform: translateX(32px);
+    transform: translate(16px, 7px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes vt-out-right {
   to {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translate(12px, -3px) scale(0.995);
   }
 }
 @keyframes vt-in-left {
   from {
     opacity: 0;
-    transform: translateX(-32px);
+    transform: translate(-16px, 7px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 .sidebar {
@@ -2895,6 +2909,12 @@ body.deck-open {
 }
 .mini-book {
   view-transition-name: course-book;
+}
+.head-stats {
+  view-transition-name: head-stats;
+}
+.focus-panel {
+  view-transition-name: focus-panel;
 }
 .tab-ink {
   view-transition-name: tab-ink;
@@ -2925,18 +2945,22 @@ body.deck-open {
   animation: 140ms ease both vt-out !important;
 }
 ::view-transition-new(*):only-child {
-  animation: 220ms ease 40ms both vt-in !important;
+  animation: 430ms cubic-bezier(0.16, 1, 0.3, 1) 65ms both vt-in !important;
 }
 ::view-transition-group(nav-mark),
 ::view-transition-group(nav-course),
 ::view-transition-group(tab-ink) {
-  animation-duration: 380ms;
+  animation-duration: 520ms;
   animation-timing-function: var(--ease-out);
   z-index: 2;
 }
 ::view-transition-group(course-title),
 ::view-transition-group(course-book),
-::view-transition-group(page-title) {
+::view-transition-group(page-title),
+::view-transition-group(head-stats),
+::view-transition-group(focus-panel),
+::view-transition-group(live-panel),
+::view-transition-group(live-tab) {
   animation-duration: 460ms;
   animation-timing-function: var(--ease-out);
 }
@@ -2956,6 +2980,92 @@ body.deck-open {
 ::view-transition-new(nav-mark),
 ::view-transition-new(nav-course) {
   animation: 260ms ease both vt-in;
+}
+::view-transition-group(live-panel),
+::view-transition-group(live-tab) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* A tab change is local to its panel; keep the whole live room perfectly still. */
+html.live-tab-transition::view-transition-old(root),
+html.live-tab-transition::view-transition-new(root) {
+  animation: none !important;
+}
+/* The panel content crossfades in place instead of being resized between snapshots. */
+::view-transition-group(live-panel) {
+  animation: none;
+}
+::view-transition-old(live-tab) {
+  animation: 220ms ease both live-tab-out;
+}
+::view-transition-new(live-tab) {
+  animation: 560ms cubic-bezier(0.16, 1, 0.3, 1) both live-tab-in;
+}
+@keyframes live-tab-out {
+  to {
+    opacity: 0.42;
+  }
+}
+@keyframes live-tab-in {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Staggered Reveal: shared elements arrive in a calm, readable sequence. */
+::view-transition-group(nav-mark) {
+  animation-delay: 35ms;
+}
+::view-transition-group(nav-course) {
+  animation-delay: 75ms;
+}
+::view-transition-group(tab-ink) {
+  animation-delay: 95ms;
+}
+::view-transition-group(course-book) {
+  animation-delay: 105ms;
+}
+::view-transition-group(course-title),
+::view-transition-group(page-title) {
+  animation-delay: 145ms;
+}
+::view-transition-group(head-stats) {
+  animation-delay: 225ms;
+}
+::view-transition-group(focus-panel) {
+  animation-delay: 315ms;
+}
+::view-transition-group(live-panel),
+::view-transition-group(live-tab) {
+  animation-delay: 80ms;
+}
+::view-transition-old(live-panel) {
+  animation: 240ms ease both live-panel-out;
+}
+::view-transition-new(live-panel) {
+  animation: 680ms cubic-bezier(0.16, 1, 0.3, 1) 35ms both live-panel-in;
+}
+@keyframes live-panel-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes live-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.dark-screen .room-panel-enter {
+  animation: room-panel-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes room-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
 }
 
 /* =============================================================================
@@ -3166,21 +3276,33 @@ body.has-side {
    Grey placeholders while something loads.
    ============================================================================= */
 .skeleton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border-radius: var(--r-md);
-  background: linear-gradient(90deg, #e9e5da 25%, #f1eee5 50%, #e9e5da 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.1s linear infinite;
+  background: #e9e5da;
+}
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f1eee5, transparent);
+  transform: translateX(-100%);
+  animation: shimmer-sweep 1.35s var(--ease-in-out) infinite;
 }
 .dark-screen .skeleton {
-  background: linear-gradient(90deg, #1a1a1a 25%, #242424 50%, #1a1a1a 75%);
-  background-size: 200% 100%;
+  background: #1a1a1a;
 }
-@keyframes shimmer {
+.dark-screen .skeleton::after {
+  background: linear-gradient(90deg, transparent, #242424, transparent);
+}
+@keyframes shimmer-sweep {
   from {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
@@ -4424,6 +4546,7 @@ body.has-side {
   .book-float,
   .book-shadow,
   .skeleton,
+  .skeleton::after,
   .pr-printer,
   .pr-led,
   .bookmark,
@@ -4538,12 +4661,12 @@ body.has-side {
 }
 
 /* =============================================================================
-   The curtain between the live room and the other pages (js/curtain.js). The sheet is
-   much bigger than the screen, so its curved edge is a deep arc and never a corner.
+   The live-room curtain (js/curtain.js). Its softer edge echoes a page turning without
+   covering the transition in a hard rectangle.
    ============================================================================= */
 .curtain {
-  --rx: min(60vh, 42vw);
-  --ry: 60vh;
+  --rx: min(38vh, 28vw);
+  --ry: 42vh;
   position: fixed;
   top: -10vh;
   left: -20vw;
@@ -4554,10 +4677,9 @@ body.has-side {
   pointer-events: auto;
   will-change: transform;
   transform: translateX(0);
-}
-.curtain.ink,
-.curtain.dark {
-  background: var(--ink);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
 }
 .curtain.blue {
   background: var(--blue);
@@ -4572,15 +4694,8 @@ body.has-side {
 }
 
 /* =============================================================================
-   Faint ruled lines on the sheet, so it reads as a page of the notebook.
+   Faint ruled lines on the blue sheet keep it in the notebook's visual language.
    ============================================================================= */
-.curtain.ink {
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0 39px,
-    rgba(243, 240, 232, 0.05) 39px 40px
-  );
-}
 .curtain.blue {
   background-image: repeating-linear-gradient(
     180deg,
@@ -4588,8 +4703,69 @@ body.has-side {
     rgba(255, 255, 255, 0.08) 39px 40px
   );
 }
+.curtain-loader {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  width: min(340px, 80vw);
+  padding: 20px;
+  color: var(--paper-2);
+  text-align: center;
+  pointer-events: none;
+}
+.curtain-copy {
+  font-size: clamp(21px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.curtain-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  height: 10px;
+}
+.curtain-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hl);
+  animation: curtain-dot 760ms cubic-bezier(0.3, 0, 0.2, 1) infinite alternate;
+}
+.curtain-dots i:nth-child(2) {
+  animation-delay: 150ms;
+}
+.curtain-dots i:nth-child(3) {
+  animation-delay: 300ms;
+}
+.curtain-note {
+  color: rgba(255, 255, 255, 0.76);
+  font:
+    9px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.16em;
+}
+.curtain-waiting .curtain-dots i {
+  animation-duration: 1.1s;
+}
+@keyframes curtain-dot {
+  from {
+    opacity: 0.38;
+    transform: translateY(0) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.08);
+  }
+}
 body:has(.curtain) #boot-loader {
-  opacity: 0;
+  display: none;
 }
 
 /* =============================================================================
@@ -4639,6 +4815,9 @@ html.lenis body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .curtain-dots i {
+    animation: none;
+  }
   .curtain {
     background-image: none;
   }
