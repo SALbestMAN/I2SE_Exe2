@@ -1,16 +1,14 @@
 // =============================================================================
-// The curtain on the way into and out of the live room (the projector and the
-// student's check-in screen). A coloured sheet sweeps over the old page and leaves
-// from the new one. Every other page change uses the browser's own smooth page change
-// instead.
+// The curtain carries the person between the dashboard and the live room. A blue sheet
+// sweeps over the old page and stays over the new one until its first content is ready.
 // =============================================================================
 var Curtain = (() => {
   // =============================================================================
   // The motion curves of the curtain: a smooth start and finish while it sweeps, and a
   // quick close for the circle.
   // =============================================================================
-  const EASE_COVER = "cubic-bezier(0.87, 0, 0.13, 1)";
-  const EASE_REVEAL = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const EASE_COVER = "cubic-bezier(0.76, 0, 0.24, 1)";
+  const EASE_REVEAL = "cubic-bezier(0.22, 0.68, 0, 1)";
   const EASE_CIRCLE = "cubic-bezier(0.025, 0.99, 0.08, 1)";
 
   // =============================================================================
@@ -29,7 +27,8 @@ var Curtain = (() => {
   // =============================================================================
   // True for the dark live pages (projector and scan).
   // =============================================================================
-  const isDark = (url) => /\/(live|scan)\.html$/.test(url.pathname);
+  const isLiveRoom = (url) =>
+    /\/(?:lecturer\/live|student\/scan)\.html$/.test(url.pathname);
 
   // =============================================================================
   // Finds the curtain sheet on the page, or makes one.
@@ -40,9 +39,28 @@ var Curtain = (() => {
       c = document.createElement("div");
       c.className = "curtain";
       c.setAttribute("aria-hidden", "true");
+      c.innerHTML =
+        '<span class="curtain-loader"><span class="curtain-copy">Almost there</span><span class="curtain-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="curtain-note">GETTING THE LIVE ROOM READY</span></span>';
       document.body.appendChild(c);
     }
     return c;
+  }
+
+  // Keep the playful dots and useful copy inside the existing shaped paper curtain.
+  function setMessage(c, message, note) {
+    if (!c) return;
+    let label = c.querySelector(".curtain-copy");
+    if (!label) {
+      const loader = document.createElement("span");
+      loader.className = "curtain-loader";
+      loader.innerHTML =
+        '<span class="curtain-copy"></span><span class="curtain-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="curtain-note"></span>';
+      c.append(loader);
+      label = loader.querySelector(".curtain-copy");
+    }
+    label.textContent = message;
+    const caption = c.querySelector(".curtain-note");
+    if (caption) caption.textContent = note;
   }
 
   // =============================================================================
@@ -68,13 +86,14 @@ var Curtain = (() => {
   // =============================================================================
   // Leaving a page: the sheet sweeps in and covers it.
   // =============================================================================
-  async function cover(dir, color) {
+  async function cover(dir, color, message, note) {
     const c = sheet();
     c.classList.remove("ink", "blue", "dark");
     c.classList.add(color);
     c.style.clipPath = "";
     c.style.opacity = "";
     c.style.pointerEvents = "auto";
+    setMessage(c, message, note);
     if (reduce()) {
       c.style.transform = "translateX(0)";
       return play(c, [{ opacity: 0 }, { opacity: 1 }], {
@@ -89,7 +108,7 @@ var Curtain = (() => {
         { transform: `translateX(${dir === "back" ? -100 : 100}%)` },
         { transform: "translateX(0)" },
       ],
-      { duration: 560, easing: EASE_COVER },
+      { duration: 460, easing: EASE_COVER },
     );
   }
 
@@ -121,7 +140,7 @@ var Curtain = (() => {
           { clipPath: "circle(150vmax at 50% 50%)" },
           { clipPath: "circle(0vmax at 50% 50%)" },
         ],
-        { duration: 620, easing: EASE_CIRCLE },
+        { duration: 520, easing: EASE_CIRCLE },
       );
     } else {
       edge(c, dir === "back" ? "left" : "right");
@@ -131,7 +150,7 @@ var Curtain = (() => {
           { transform: "translateX(0)" },
           { transform: `translateX(${dir === "back" ? 100 : -100}%)` },
         ],
-        { duration: 520, easing: EASE_REVEAL },
+        { duration: 420, easing: EASE_REVEAL },
       );
     }
     c.remove();
@@ -152,18 +171,22 @@ var Curtain = (() => {
     busy = true;
     lenis?.stop();
     const dir = o.dir || "forward";
-    const color =
-      isDark(url) || document.body.classList.contains("dark-screen")
-        ? "blue"
-        : "ink";
+    // The curtain is reserved for crossing the dashboard/live-room boundary. Keep its
+    // blue-paper look for every crossing, including stale hand-offs from older builds.
+    const color = "blue";
+    const entering = isLiveRoom(url);
+    const message = entering ? "Almost there" : "Back to your dashboard";
+    const note = entering
+      ? "GETTING THE LIVE ROOM READY"
+      : "RETURNING TO YOUR CLASS";
     try {
       sessionStorage.setItem(
         KEY,
-        JSON.stringify({ dir, color, mode: "slide" }),
+        JSON.stringify({ dir, color, mode: "slide", message, note }),
       );
       sessionStorage.setItem("cp.navdir", dir);
     } catch (e) {}
-    await cover(dir, color);
+    await cover(dir, color, message, note);
     o.replace ? location.replace(url.href) : (location.href = url.href);
   }
 
@@ -173,10 +196,11 @@ var Curtain = (() => {
   const dark = () => document.body.classList.contains("dark-screen");
 
   // =============================================================================
-  // A curtain is used only when we cross between the dark live pages and the light
-  // pages.
+  // Use the curtain only when entering or leaving the projector/check-in live room.
+  // Dashboard pages keep their lighter shared-element view transitions.
   // =============================================================================
-  const wantsCurtain = (url) => isDark(url) !== dark();
+  const wantsCurtain = (url) =>
+    isLiveRoom(url) !== isLiveRoom(new URL(location.href));
 
   // =============================================================================
   // When the user clicks a normal link that crosses into or out of the live room, run
@@ -255,8 +279,19 @@ var Curtain = (() => {
     if (!document.querySelector(".curtain")) return uncovered();
     reveal();
   }
+  function waiting() {
+    const c = document.querySelector(".curtain");
+    if (!c) return;
+    setMessage(
+      c,
+      "Still getting things ready",
+      "YOUR CONNECTION IS TAKING A LITTLE LONGER",
+    );
+    c.classList.add("curtain-waiting");
+  }
   if (!document.querySelector(".curtain")) uncovered();
-  addEventListener("DOMContentLoaded", () => setTimeout(ready, 900));
+  // BOOT calls ready() when the destination has its first content or reaches its
+  // bounded fallback. Do not uncover on a timer: slow data must not expose an empty page.
   if (typeof BOOT === "object" && BOOT.done) setTimeout(ready, 0);
 
   // =============================================================================
@@ -303,5 +338,5 @@ var Curtain = (() => {
     addEventListener("DOMContentLoaded", startLenis);
   else startLenis();
 
-  return { go, ready };
+  return { go, ready, waiting };
 })();
