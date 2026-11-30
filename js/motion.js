@@ -602,7 +602,28 @@ var Motion = (() => {
       const range = document.createRange();
       range.selectNodeContents(words);
       const r = range.getBoundingClientRect();
-      return r.width ? r : null;
+      if (!r.width) return null;
+      // A truncated course name can have a range wider than its visible ellipsis box.
+      // Keep the marker inside that clipped label instead of letting it run across the
+      // rest of the sidebar.
+      if (words.matches(".nm")) {
+        const box = words.getBoundingClientRect(),
+          left = Math.max(r.left, box.left),
+          right = Math.min(r.right, box.right);
+        if (right <= left) return null;
+        return {
+          left,
+          right,
+          top: Math.max(r.top, box.top),
+          bottom: Math.min(r.bottom, box.bottom),
+          width: right - left,
+          height: Math.max(
+            0,
+            Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top),
+          ),
+        };
+      }
+      return r;
     }
 
     // Draws the highlighter stroke under the words of the side link or switch button
