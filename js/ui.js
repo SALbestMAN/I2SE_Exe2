@@ -1123,6 +1123,8 @@ function bootDone() {
   setTimeout(() => {
     if (document.querySelector(".curtain") && BOOT.n > 0) {
       window.Curtain?.waiting();
+      // Never leave the page covered: after 20 more seconds, show it as it is.
+      setTimeout(bootDone, 20000);
       return;
     }
     bootDone();
