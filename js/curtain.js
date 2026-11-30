@@ -338,5 +338,13 @@ var Curtain = (() => {
     addEventListener("DOMContentLoaded", startLenis);
   else startLenis();
 
-  return { go, ready, waiting };
+  return {
+    go,
+    ready,
+    waiting,
+    // The smooth scroll, so other code can glide the page with the same feel.
+    get lenis() {
+      return lenis;
+    },
+  };
 })();
