@@ -1974,6 +1974,37 @@ tr.selected td {
   word-spacing: 0.06em;
   margin-inline-start: 0.1em;
 }
+/* Nothing live: a quiet grey dot, then the label, the sentence and the hint stacked on
+   one left edge, so the box reads top to bottom instead of in three scattered pieces. */
+.live-banner.quiet {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px 26px;
+}
+.quiet-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--line-3);
+  box-shadow: 0 0 0 6px rgba(20, 20, 20, 0.05);
+}
+.quiet-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.live-banner.quiet .quiet-text h2 {
+  font-size: 26px;
+  line-height: 1.1;
+  min-width: 0;
+}
+.quiet-text p {
+  margin: 2px 0 0;
+}
+
 .live-banner.done {
   background: var(--ink);
 }
