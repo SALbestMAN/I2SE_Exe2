@@ -1,5 +1,5 @@
 /* Keep static page shells ready for quick navigation; private and live data is not cached. */
-const CACHE_NAME = "classpulse-shell-v2";
+const CACHE_NAME = "lectureapp-shell-v3";
 const ROUTES = [
   "index.html",
   "student/home.html",
@@ -38,8 +38,8 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         names
           .filter(
-            (name) =>
-              name.startsWith("classpulse-shell-") && name !== CACHE_NAME,
+            // Older copies of this site's cache (any earlier name ending in -shell-vN).
+            (name) => /-shell-v\d+$/.test(name) && name !== CACHE_NAME,
           )
           .map((name) => caches.delete(name)),
       );
@@ -90,25 +90,9 @@ self.addEventListener("fetch", (event) => {
   if (!navigation && !staticAsset) return;
 
   // Stale-while-revalidate: render a cached shell immediately, then refresh it quietly.
+  // Static files are refreshed the same way, so a picture or file replaced under the same
+  // name (like films/ad.jpg) shows up on the next visit instead of never.
   const key = cacheKey(request, navigation);
-  if (staticAsset) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(key);
-        if (cached) return cached;
-        try {
-          const response = await fetch(request);
-          if (response.ok) await cache.put(key, response.clone());
-          return response;
-        } catch (error) {
-          return Response.error();
-        }
-      })(),
-    );
-    return;
-  }
-
   const refresh = fetch(request)
     .then(async (response) => {
       if (response.ok) {
